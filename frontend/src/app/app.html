@@ -1,0 +1,44 @@
+<main class="shell">
+  <header class="hero">
+    <div><p class="eyebrow">PLATEFORME DE FACTURATION · MICROSERVICES</p><h1>Facturation</h1><p class="subtitle">Clients et produits viennent de leurs services; les factures sont assemblées par Billing Service.</p></div>
+    <button class="secondary" type="button" (click)="reload()" [disabled]="loading">Actualiser</button>
+  </header>
+  @if (error) { <div class="notice error" role="alert">{{ error }}</div> }
+  @if (message) { <div class="notice success" role="status">{{ message }}</div> }
+  <section class="overview">
+    <article class="metric"><span>Clients</span><strong>{{ customers.length }}</strong></article>
+    <article class="metric"><span>Produits</span><strong>{{ products.length }}</strong></article>
+    <article class="metric"><span>Factures</span><strong>{{ bills.length }}</strong></article>
+  </section>
+  <section class="panel composer">
+    <div class="section-heading"><div><p class="eyebrow">NOUVELLE OPÉRATION</p><h2>Créer une facture</h2></div><span class="badge">OpenFeign</span></div>
+    <label class="field">Client
+      <select [(ngModel)]="customerId"><option [ngValue]="null">Choisir un client</option>
+        @for (customer of customers; track customer.id) { <option [ngValue]="customer.id">{{ customer.name }} · {{ customer.email }}</option> }
+      </select>
+    </label>
+    <div class="items-heading"><h3>Articles</h3><button class="text-button" type="button" (click)="addItem()">+ Ajouter un produit</button></div>
+    @for (item of draftItems; track $index; let i = $index) {
+      <div class="item-row">
+        <label class="field">Produit
+          <select [(ngModel)]="item.productId"><option value="">Choisir un produit</option>
+            @for (product of products; track product.id) { <option [value]="product.id">{{ product.name }} · {{ product.price | number:'1.2-2' }} DH</option> }
+          </select>
+        </label>
+        <label class="field quantity">Quantité<input type="number" min="1" step="1" [(ngModel)]="item.quantity"></label>
+        @if (draftItems.length > 1) { <button class="remove" type="button" aria-label="Retirer la ligne" (click)="removeItem(i)">×</button> }
+      </div>
+    }
+    <div class="form-footer"><p>La facture récupère les informations actuelles auprès de Customer et Inventory.</p><button class="primary" type="button" (click)="createBill()" [disabled]="saving || !canSubmit">{{ saving ? 'Création…' : 'Créer la facture' }}</button></div>
+  </section>
+  <section class="panel">
+    <div class="section-heading"><div><p class="eyebrow">HISTORIQUE</p><h2>Factures récentes</h2></div><span class="count">{{ bills.length }} résultats</span></div>
+    @if (loading) { <p class="empty">Chargement des données…</p> }
+    @else if (!bills.length) { <p class="empty">Aucune facture pour le moment. Créez-en une à partir d’un client et d’au moins un produit.</p> }
+    @else { <div class="table-wrap"><table>
+      <thead><tr><th>Facture</th><th>Date</th><th>Client</th><th>Articles</th><th class="amount">Total</th></tr></thead>
+      <tbody>@for (bill of bills; track bill.id) { <tr><td><span class="bill-id">#{{ bill.id }}</span></td><td>{{ bill.billingDate | date:'dd/MM/yyyy HH:mm' }}</td><td><strong>{{ bill.customer.name || 'Client indisponible' }}</strong><small>{{ bill.customer.email }}</small></td><td>{{ bill.productItems.length }} ligne(s)</td><td class="amount">{{ bill.total | number:'1.2-2' }} DH</td></tr> }</tbody>
+    </table></div> }
+  </section>
+  <footer>API Gateway · localhost:8888 <span>Services découplés, données synchronisées à la demande</span></footer>
+</main>
