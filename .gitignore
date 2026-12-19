@@ -1,0 +1,19 @@
+**/target/
+**/node_modules/
+**/dist/
+.idea/
+.angular/
+
+# Local builds and credentials
+target/
+.maven-cache/
+node_modules/
+.npm-cache/
+.angular/
+dist/
+.idea/
+*.log
+.env
+*.local.json
+evidence/
+*.tgz
